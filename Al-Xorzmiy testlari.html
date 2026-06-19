@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Al-Xorazmiy Maktabi - Saralangan Testlar (Tuzatilgan)</title>
+    <style>
+        :root {
+            --primary-color: #1e3a8a;
+            --secondary-color: #0d9488;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --success-color: #16a34a;
+            --error-color: #dc2626;
+            --hint-color: #d97706;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            text-align: center;
+            padding: 1.5rem 1rem;
+        }
+
+        header h1 { margin: 0; font-size: 1.8rem; }
+        
+        .controls-panel {
+            background: #e2e8f0;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-weight: bold;
+        }
+
+        #timer-box { font-size: 1.2rem; color: var(--error-color); display: none; }
+
+        .container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .topic-menu { display: flex; gap: 10px; margin-bottom: 1.5rem; }
+
+        .topic-btn {
+            flex: 1;
+            padding: 1rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: 2px solid var(--primary-color);
+            background-color: white;
+            color: var(--primary-color);
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .topic-btn.active { background-color: var(--primary-color); color: white; }
+        .quiz-section { display: none; }
+        .quiz-section.active { display: block; }
+
+        .question-card {
+            background: var(--card-bg);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .question-text { font-weight: 600; margin-bottom: 1rem; }
+        .options-list { list-style: none; padding: 0; margin: 0 0 1rem 0; }
+        .option-item { margin-bottom: 0.5rem; }
+
+        .option-item label {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.25rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .option-item label:hover { background: #e2e8f0; }
+        .option-item input[type="radio"] { margin-right: 0.75rem; transform: scale(1.2); }
+
+        .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; }
+
+        .btn-hint {
+            background: none;
+            border: 1px solid var(--hint-color);
+            color: var(--hint-color);
+            padding: 0.4rem 0.8rem;
+            border-radius: 0.25rem;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .hint-text, .explanation-text {
+            display: none;
+            padding: 0.75rem;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            border-radius: 0 0.25rem 0.25rem 0;
+        }
+
+        .hint-text { background: #fffbeb; border-left: 4px solid var(--hint-color); color: #b45309; }
+        .explanation-text { background: #eff6ff; border-left: 4px solid var(--primary-color); color: #1e40af; }
+
+        .btn-submit {
+            display: block;
+            width: 100%;
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 1rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            margin-top: 2rem;
+        }
+
+        #result-box {
+            display: none;
+            background: white;
+            border-radius: 0.5rem;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            margin-top: 2rem;
+            border-top: 5px solid var(--success-color);
+        }
+
+        .score-text { font-size: 1.5rem; font-weight: bold; margin-bottom: 1rem; }
+        .correct-answer { background: #dcfce7 !important; border-color: var(--success-color) !important; color: var(--success-color) !important; font-weight: bold; }
+        .wrong-answer { background: #fee2e2 !important; border-color: var(--error-color) !important; color: var(--error-color) !important; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Al-Xorazmiy Maktabi Imtihon Simulyatori</h1>
+        <p>Matematika (Mantiq) va Ingliz Tili (Tanqidiy Fikrlash)</p>
+    </header>
+
+    <div class="controls-panel">
+        <div>
+            <label>
+                <input type="checkbox" id="timer-toggle" onchange="toggleTimerMode()"> Vaqt bilan ishlash (60 daqiqa)
+            </label>
+        </div>
+        <div id="timer-box">Qolgan vaqt: <span id="time-left">60:00</span></div>
+    </div>
+
+    <div class="container">
+        <div class="topic-menu">
+            <button class="topic-btn active" onclick="switchTopic('math', this)">Matematika va Mantiq (30 ta)</button>
+            <button class="topic-btn" onclick="switchTopic('english', this)">English & Critical Thinking (30 ta)</button>
+        </div>
+
+        <form id="quiz-form">
+            <div id="math-section" class="quiz-section active">
+                <div id="math-questions-container"></div>
+            </div>
+
+            <div id="english-section" class="quiz-section">
+                <div id="english-questions-container"></div>
+            </div>
+
+            <button type="button" class="btn-submit" onclick="checkQuiz()">Testni Yakunlash & Natija</button>
+        </form>
+
+        <div id="result-box">
+            <h2>Imtihon Natijangiz</h2>
+            <div class="score-text" id="score-display"></div>
+            <p>Pastda noto'g'ri bajarilgan barcha savollarning mantiqiy tahlili ochildi.</p>
+        </div>
+    </div>
+
+    <script>
+        // MATEMATIKA VA MANTIQ (30 TA ALOHIDA SAVOL)
+        const mathQuestions = [
+            { q: "Agar ketma-ket kelgan 5 ta toq sonning yig'indisi 135 bo'lsa, ulardan eng kattasini toping.", o: ["27", "29", "31", "33"], a: 2, hint: "Sonlarning o'rtachasini toping.", exp: "135/5 = 27 (o'rtadagi son). Sonlar: 23, 25, 27, 29, 31. Eng kattasi 31." },
+            { q: "Bir oilada 5 ta o'g'il bola bor. Har bir o'g'il bolaning bittadan singlisi bor. Oilada jami nechta farzand bor?", o: ["5", "6", "10", "11"], a: 1, hint: "Singil hamma aka-ukalar uchun bitta bo'lishi mumkin.", exp: "5 ta o'g'il bolaning bitta umumiy singlisi bor. Jami: 5 + 1 = 6 farzand." },
+            { q: "Soat 15:40 da soat va minut millari orasidagi burchakni toping.", o: ["130°", "140°", "150°", "160°"], a: 0, hint: "|30*H - 5.5*M| formulasidan foydalaning.", exp: "|30*3 - 5.5*40| = |90 - 220| = 130°." },
+            { q: "Daraxtga 10 ta qush qo'ndi. Ovchi ulardan birini otib tushirdi. Daraxtda nechta qush qoldi?", o: ["9", "0", "1", "8"], a: 1, hint: "O'q ovozidan keyin qushlar nima qiladi?", exp: "O'q uzilganda hamma qushlar uchib ketadi. Daraxtda qush qolmaydi." },
+            { q: "Kitobning 3-betidan 12-betigacha (12 ham kiradi) jami nechta bet bor?", o: ["9", "10", "11", "12"], a: 1, hint: "(Oxirgi bet - Birinchi bet) + 1", exp: "(12 - 3) + 1 = 10." },
+            { q: "25 ta o'quvchidan 15 tasi futbolga, 12 tasi shaxmatga, 5 tasi hech biriga qatnashmaydi. Nechta o'quvchi ikkala sportga ham qatnashadi?", o: ["2", "5", "7", "10"], a: 2, hint: "To'garakka qatnashadiganlar jami: 25 - 5 = 20 ta.", exp: "15 + 12 = 27. To'garakda jami 20 kishi borligi sababli: 27 - 20 = 7 kishi ikkalasiga ham qatnashadi." },
+            { q: "Idishning 1/3 qismi to'la. Yana 4 litr quyilsa yarmi (1/2) to'ladi. Idish sig'imi qancha?", o: ["12", "16", "24", "32"], a: 2, hint: "1/2 dan 1/3 ni ayirib 4 litrga tenglang.", exp: "1/2 - 1/3 = 1/6 qismi 4 litrga teng. Jami sig'im: 4 * 6 = 24 litr." },
+            { q: "A marraga B dan oldin, lekin C dan keyin keldi. D esa B dan keyin keldi. Kim birinchi keldi?", o: ["A", "B", "C", "D"], a: 2, hint: "Tartibni yozib chiqing.", exp: "Tartib: C -> A -> B -> D. Demak, g'olib - C." },
+            { q: "Tayoqni 5 bo'lakka bo'lish uchun uni necha marta kesish kerak?", o: ["4", "5", "6", "3"], a: 0, hint: "Har bir kesish bitta bo'lak ko'paytiradi.", exp: "5 ta bo'lak hosil qilish uchun tayoqni 4 joyidan kesish kifoya." },
+            { q: "Qonuniyatni toping: 2, 5, 11, 23, ?", o: ["35", "47", "46", "48"], a: 1, hint: "Har bir sonni 2 ga ko'paytirib, 1 qo'shib boring.", exp: "2*2+1=5; 5*2+1=11; 11*2+1=23; 23*2+1=47." },
+            { q: "Aka, uka va opaning yoshlari yig'indisi 30. 4 yildan keyin ularning yoshlari yig'indisi nechaga teng bo'ladi?", o: ["34", "42", "38", "40"], a: 1, hint: "Har bir inson 4 yoshga ulg'ayadi.", exp: "3 ta odam bor. Har biri 4 yildan qo'shganda: 30 + (3 * 4) = 42." },
+            { q: "Bugun Payshanba bo'lsa, 100 kundan keyin haftaning qaysi kuni bo'ladi?", o: ["Juma", "Shanba", "Yakshanba", "Dushanba"], a: 0, hint: "100 ni haftadagi kunlar soni (7) ga bo'ling va qoldiqni toping.", exp: "100 / 7 = 14 (2 qoldiq). Payshanbadan keyin 2 kun sanaladi: Juma, Shanba." },
+            { q: "Salyangoz 10 m devorga kunduzi 3 m ko'tariladi, kechasi 2 m tushadi. U necha kunda tepaga yetadi?", o: ["7", "8", "10", "9"], a: 1, hint: "Oxirgi kunda u tepaga chiqib qaytib pastga tushmaydi.", exp: "Har kuni toza 1 metr ko'tariladi. 7-kunning oxirida 7 metrda bo'ladi. 8-kuni kunduzi 3 metr chiqib, 10 metrga yetadi va maqsadga erishadi." },
+            { q: "Ota 36 yoshda, o'g'il 6 yoshda. Necha yildan keyin ota o'g'lidan 4 marta katta bo'ladi?", o: ["2", "4", "6", "8"], a: 1, hint: "Variantlarni qo'yib tekshiring yoki tenglama tuzing.", exp: "4 yildan keyin ota 40, o'g'il 10 yoshda bo'ladi. 40 / 10 = 4 marta." },
+            { q: "Raqamlari yig'indisi 12 bo'lgan ikki xonali sonning o'rni almashsa, u 18 taga ortadi. Bu qaysi son?", o: ["57", "75", "48", "39"], a: 0, hint: "Variantlarni almashtirib ayirib ko'ring.", exp: "57 ning raqamlari yig'indisi 5+7=12. O'rni almashsa 75. 75 - 57 = 18." },
+            { q: "Ortiqcha so'zni mantiqan toping: Kvadrat, Uchburchak, Doira, Kub.", o: ["Kvadrat", "Uchburchak", "Doira", "Kub"], a: 3, hint: "O'lchamlarga (2D yoki 3D) e'tibor bering.", exp: "Kvadrat, uchburchak, doira - tekislikdagi shakllar (2D). Kub esa fazoviy jism (3D)." },
+            { q: "3 ta mushuk 3 ta sichqonni 3 minutda ushlasa, 100 ta mushuk 100 ta sichqonni necha minutda ushlaydi?", o: ["100", "33", "3", "1"], a: 2, hint: "Mushuklar parallel ravishda ov qilishadi.", exp: "Har bir mushuk bitta sichqonni ushlashga baribir 3 minut sarflaydi." },
+            { q: "Fermada tovuq va quyonlar bor. Jami boshlar 20 ta, oyoqlar 56 ta. Quyonlar nechta?", o: ["8", "10", "12", "14"], a: 0, hint: "Hamma hayvonni tovuq (2 ta oyoqli) deb hisoblab ko'ring.", exp: "Agar hammasi tovuq bo'lsa 20*2=40 oyoq bo'lardi. Ortgan 16 ta oyoq quyonlarga tegishli (16/2 = 8 ta quyon)." },
+            { q: "Sinfda hamma bir marta qo'l berib ko'rishdi. Jami 45 marta qo'l berish bo'lsa, sinfda nechta bola bor?", o: ["9", "10", "11", "12"], a: 1, hint: "Formula: n*(n-1)/2 = 45", exp: "n*(n-1) = 90. Bundan n = 10 ekani kelib chiqadi." },
+            { q: "Uzunligi 120 m poyezd simyog'och yonidan 60 km/soat tezlikda necha sekundda o'tadi?", o: ["6", "7.2", "10", "12"], a: 1, hint: "60 km/soatni m/s ga o'tkazish uchun 3.6 ga bo'ling.", exp: "60 / 3.6 = 16.67 m/s. Vaqt = 120 / 16.67 = 7.2 sekund." },
+            { q: "Ketma-ketlikni davom ettiring: 1, 4, 9, 16, 25, ?", o: ["30", "36", "49", "40"], a: 1, hint: "Sonlar kvadratlar ketma-ketligi.", exp: "1^2, 2^2, 3^2, 4^2, 5^2, keyingisi 6^2 = 36." },
+            { q: "Uchburchakning bir burchagi 50°. Qolgan ikkitasi 2:3 nisbatda. Eng katta burchakni toping.", o: ["60°", "70°", "78°", "90°"], a: 2, hint: "Ichki burchaklar yig'indisi 180°.", exp: "180 - 50 = 130°. 2x + 3x = 130 -> 5x = 130 -> x = 26. Katta burchak: 3 * 26 = 78°." },
+            { q: "Bir kg paxta og'irmi yoki bir kg temir?", o: ["Paxta", "Temir", "Ikkalasi teng", "Vakuumda temir"], a: 2, hint: "Ikkalasining ham vazni bitta o'lchovda berilgan.", exp: "Ikkalasining ham og'irligi 1 kilogramm, demak ular teng." },
+            { q: "Kitob sahifalarini raqamlash uchun 35 ta raqam ishlatildi. Kitob necha betlik?", o: ["17", "22", "35", "25"], a: 1, hint: "1 dan 9 gacha 9 ta raqam. Qolganlari ikki xonali.", exp: "35 - 9 = 26 raqam ikki xonali sonlarga ketgan. 26 / 2 = 13 ta sahifa. Jami: 9 + 13 = 22 bet." },
+            { q: "X + Y = 10 va X * Y = 21 bo'lsa, X^2 + Y^2 qiymatini toping.", o: ["58", "42", "100", "79"], a: 0, hint: "(X+Y)^2 = X^2 + Y^2 + 2XY formulasidan foydalaning.", exp: "10^2 = X^2 + Y^2 + 2*21 -> 100 = X^2 + Y^2 + 42 -> X^2 + Y^2 = 58." },
+            { q: "Turnirda 4 ta jamoa bir-biri bilan bir martadan o'ynadi. Jami nechta o'yin bo'ladi?", o: ["4", "6", "8", "12"], a: 1, hint: "Kombinatorika: 4 * 3 / 2", exp: "Har bir jamoa 3 tadan o'yin o'ynaydi: (4 * 3) / 2 = 6 ta o'yin." },
+            { q: "6 ta ishchi uyni 4 kunda bo'yasa, 3 kunda tugatish uchun nechta ishchi kerak?", o: ["8", "7", "9", "5"], a: 0, hint: "Bu teskari proporsiya: Ishchilar ko'paysa, kun kamayadi.", exp: "6 * 4 = X * 3 -> 24 = 3X -> X = 8 ta ishchi." },
+            { q: "20 dan 50 gacha sonlar ichida 3 ga ham, 4 ga ham bo'linadiganlari nechta?", o: ["2", "3", "4", "5"], a: 0, hint: "3 va 4 ga bo'linadigan son 12 ga bo'linadi.", exp: "20 va 50 oralig'ida 12 ga bo'linadigan sonlar: 24 va 36 va 48. Jami 2 ta." },
+            { q: "Ona qizidan 5 marta katta. Yoshlari ayirmasi 24 bo'lsa, onaning yoshi nechada?", o: ["25", "30", "35", "40"], a: 1, hint: "5x - x = 24 deb tenglama tuzing.", exp: "4x = 24 -> x = 6 (qizi). Onasi: 6 * 5 = 30 yoshda." },
+            { q: "Qutida 5 qizil, 4 ko'k, 3 yashir shar bor. Kamida nechta olinsa, aniq 1 ta qizil chiqadi?", o: ["5", "6", "8", "9"], a: 3, hint: "Eng omadsiz holatni tasavvur qiling (avval hamma ko'k va yashillar chiqadi).", exp: "Hamma ko'k va yashillarni olib bo'lgach (4+3=7), keyingi olingan 8-shar majburan qizil bo'ladi." }
+        ];
+
+        // INGLIZ TILI VA TANQIDIY FIKRLASH (30 TA MUTLAQO HAR XIL PROFESSIONAL SAVOL)
+        const englishQuestions = [
+            { q: "Find the odd one out conceptually:", o: ["Laptop", "Smartphone", "Tablet", "Newspaper"], a: 3, hint: "Digital vs Print", exp: "Laptop, Smartphone, and Tablet are digital electronic tools, while Newspaper is paper-based print media." },
+            { q: "Complete the logic: Leaf is to Tree as Wheel is to ______.", o: ["Bicycle", "Road", "Driver", "Speed"], a: 0, hint: "Part-to-Whole relationship.", exp: "A leaf is a physical component of a tree; a wheel is a physical component of a bicycle." },
+            { q: "What is the implied meaning of: 'Actions speak louder than words.'", o: ["Speaking is bad", "What you do matters more than what you say", "Always shout when acting", "Words have no power"], a: 1, hint: "Think about promises versus real deeds.", exp: "This idiom means people are judged by their concrete actions rather than empty promises." },
+            { q: "If Mary's daughter is my daughter's mother, what am I to Mary?", o: ["Mother", "Daughter", "Grandmother", "Aunt"], a: 1, hint: "Read carefully: 'my daughter's mother' is ME.", exp: "My daughter's mother is myself. Therefore, Mary's daughter is me. I am Mary's daughter." },
+            { q: "Which word does NOT belong with the others in terms of scale?", o: ["Enormous", "Huge", "Tiny", "Gigantic"], a: 2, hint: "Look for the opposite meaning.", exp: "Enormous, Huge, and Gigantic mean extremely large. Tiny means extremely small." },
+            { q: "Premise 1: All students in Al-Xorazmiy school love math. Premise 2: Jasur is a student there. What is the logical conclusion?", o: ["Jasur loves physics", "Jasur loves math", "Jasur is smart", "Not all students love math"], a: 1, hint: "Deductive reasoning rule.", exp: "Since ALL students love math and Jasur belongs to that group, Jasur must love math." },
+            { q: "Identify the logical antonym for 'ANXIOUS':", o: ["Calm", "Nervous", "Scared", "Excited"], a: 0, hint: "Anxious means worried and uneasy.", exp: "The opposite of being worried or anxious is being peaceful and calm." },
+            { q: "Complete logically: Although it was raining heavily, they decided to ______ for a walk.", o: ["go out", "staying", "not go", "went"], a: 0, hint: "'Although' creates a contrast.", exp: "Even though it was raining, they did the opposite of staying inside and went out." },
+            { q: "Water is to Thirst as Food is to ______.", o: ["Hunger", "Eat", "Restaurant", "Cook"], a: 0, hint: "Water solves thirst, food solves...", exp: "Water satisfies thirst, and food satisfies hunger." },
+            { q: "Find the missing relationship: Doctor : Hospital :: Teacher : ______.", o: ["Office", "School", "Library", "Market"], a: 1, hint: "Profession and its primary workplace.", exp: "A doctor works primarily in a hospital; a teacher works primarily in a school." },
+            { q: "Which statement expresses a FACT rather than an opinion?", o: ["Math is the best subject.", "Tashkent is the capital of Uzbekistan.", "Learning English is easy.", "Summer is better than winter."], a: 1, hint: "Facts can be proven universally.", exp: "Capital cities are legal, historical facts. The other choices are personal preferences." },
+            { q: "If all cats have whiskers and Tom is a cat, then Tom has whiskers. This type of formal reasoning is:", o: ["Deductive", "Inductive", "Speculative", "Biased"], a: 0, hint: "Moving from general laws to a specific case.", exp: "Deductive logic applies a general rule to a specific instance to guarantee a true conclusion." },
+            { q: "Choose the best word: To protect your teeth, you should avoid sugary drinks and ______ your teeth twice a day.", o: ["wash", "brush", "cleanse", "rinse"], a: 1, hint: "Collocation with 'teeth'.", exp: "In English, the standard phrase for dental hygiene is to 'brush your teeth'." },
+            { q: "Identify the word that means 'to make something larger':", o: ["Decrease", "Expand", "Shrink", "Reduce"], a: 1, hint: "Opposite of compression.", exp: "To expand means to increase in size, area, or volume." },
+            { q: "Fill the blank logically: If I ______ harder last semester, I would have passed the exam.", o: ["study", "had studied", "will study", "studied"], a: 1, hint: "Third conditional (past regret).", exp: "Third conditional uses 'if + past perfect' to talk about an imaginary past event." },
+            { q: "Which of the following is a direct cause-and-effect relationship?", o: ["The sun rose and I slept.", "It rained, so the ground got wet.", "He likes apples and bananas.", "She walked to school."], a: 1, hint: "One event must trigger the second.", exp: "Rain directly causes the physical state of the ground becoming wet." },
+            { q: "Select the sentence with correct logical comparative grammar:", o: ["The book was interesting than the movie.", "The book was more interesting than the movie.", "The book was most interesting than the movie.", "The book was as interesting than the movie."], a: 1, hint: "Look for 'more... than'.", exp: "Long adjectives use 'more + adjective + than' for comparisons." },
+            { q: "Book is to Reading as Fork is to ______.", o: ["Eating", "Cooking", "Cutting", "Washing"], a: 0, hint: "The primary purpose of the tool.", exp: "A book is used for reading, and a fork is used as a tool for eating." },
+            { q: "Find the odd word out based on species classification:", o: ["Ostrich", "Penguin", "Eagle", "Dolphin"], a: 3, hint: "Birds versus mammals.", exp: "Ostrich, penguin, and eagle are birds. A dolphin is a mammal." },
+            { q: "If a store gives a 20% discount on a $50 jacket, what is the new price logically?", o: ["$40", "$30", "$45", "$35"], a: 0, hint: "Calculate 10% first, then double it.", exp: "20% of $50 is $10. New price: 50 - 10 = $40." },
+            { q: "Anvar says: 'Every book I read has a blue cover.' This implies:", o: ["All books are blue.", "Anvar only reads books with blue covers.", "Anvar cannot see colors.", "Blue is a bad color."], a: 1, hint: "Focus strictly on Anvar's personal collection.", exp: "It means Anvar's specific choices are restricted to books that have blue covers." },
+            { q: "Which word represents the concept of 'lasting forever'?", o: ["Temporary", "Brief", "Eternal", "Momentary"], a: 2, hint: "Infinite time.", exp: "Eternal means lasting or existing forever; without end." },
+            { q: "Pen is to Writer as Brush is to ______.", o: ["Sculptor", "Painter", "Musician", "Actor"], a: 1, hint: "The tool used by an artist.", exp: "A writer uses a pen to create art; a painter uses a brush." },
+            { q: "Choose the word that describes a person who speaks multiple languages fluently:", o: ["Bilingual", "Polyglot", "Monolingual", "Fluent"], a: 1, hint: "'Poly' means many.", exp: "A polyglot is a person who knows and can use several languages." },
+            { q: "Complete the phrase logically: Hard work is the key ______ success.", o: ["to", "for", "of", "in"], a: 0, hint: "Standard English prepositional idiom.", exp: "The fixed abstract expression is always 'the key to success'." },
+            { q: "If yesterday was Tuesday, what day will it be 3 days from today?", o: ["Thursday", "Friday", "Saturday", "Sunday"], a: 2, hint: "Find today first. Yesterday was Tuesday, so today is...", exp: "Today is Wednesday. 3 days from today (Thursday, Friday, Saturday) will be Saturday." },
+            { q: "Which word best completes the analogy? Ice : Cold :: Fire : ______.", o: ["Smoke", "Hot", "Wood", "Burn"], a: 1, hint: "Primary intrinsic characteristic.", exp: "The core quality of ice is being cold; the core quality of fire is being hot." },
+            { q: "Premise: No mammals can breathe underwater permanently. Whales are mammals. Therefore:", o: ["Whales breathe underwater.", "Whales must come to the surface to breathe.", "Whales are fish.", "Whales do not need oxygen."], a: 1, hint: "Since they cannot breathe underwater permanently, they must...", exp: "Whales must periodically return to the ocean surface to inhale air." },
+            { q: "Find the strict synonym for 'INTELLIGENT':", o: ["Dull", "Smart", "Slow", "Naive"], a: 1, hint: "High mental capacity.", exp: "Smart is a direct synonym for intelligent." },
+            { q: "What is the true logical purpose of a conclusion in an argumentative essay?", o: ["To introduce new ideas", "To repeat the title", "To summarize the main arguments", "To add more examples"], a: 2, hint: "It brings closure to the text.", exp: "A conclusion serves to synthesize and bring together the main points discussed in the body." }
+        ];
+
+        function renderQuestions(questions, containerId, offset) {
+            const container = document.getElementById(containerId);
+            questions.forEach((q, index) => {
+                const qNum = offset + index + 1;
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.id = `q-box-${qNum}`;
+
+                let optionsHTML = '';
+                q.o.forEach((opt, optIndex) => {
+                    optionsHTML += `
+                        <li class="option-item">
+                            <label id="label-${qNum}-${optIndex}">
+                                <input type="radio" name="question-${qNum}" value="${optIndex}">
+                                ${opt}
+                            </label>
+                        </li>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="question-text">${qNum}. ${q.q}</div>
+                    <ul class="options-list">${optionsHTML}</ul>
+                    <div class="card-footer">
+                        <button type="button" class="btn-hint" onclick="showHint(${qNum})">💡 Tushunmadim (Yordam)</button>
+                    </div>
+                    <div id="hint-${qNum}" class="hint-text"><strong>Yordam:</strong> ${q.hint}</div>
+                    <div id="exp-${qNum}" class="explanation-text"><strong>Tushuntirish:</strong> ${q.exp}</div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function switchTopic(topic, element) {
+            document.querySelectorAll('.quiz-section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.topic-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`${topic}-section`).classList.add('active');
+            element.classList.add('active');
+        }
+
+        function showHint(qNum) {
+            const hintBox = document.getElementById(`hint-${qNum}`);
+            hintBox.style.display = (hintBox.style.display === 'block') ? 'none' : 'block';
+        }
+
+        let timerInterval;
+        let timeLeft = 3600; 
+        function toggleTimerMode() {
+            const checkBox = document.getElementById('timer-toggle');
+            const timerBox = document.getElementById('timer-box');
+            if (checkBox.checked) {
+                timerBox.style.display = 'block';
+                timeLeft = 3600;
+                clearInterval(timerInterval);
+                timerInterval = setInterval(() => {
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        alert("Vaqt tugadi!");
+                        checkQuiz();
+                    } else {
+                        timeLeft--;
+                        let mins = Math.floor(timeLeft / 60);
+                        let secs = timeLeft % 60;
+                        document.getElementById('time-left').innerText = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+                    }
+                }, 1000);
+            } else {
+                timerBox.style.display = 'none';
+                clearInterval(timerInterval);
+            }
+        }
+
+        window.onload = function() {
+            renderQuestions(mathQuestions, 'math-questions-container', 0);
+            renderQuestions(englishQuestions, 'english-questions-container', 30);
+        };
+
+        function checkQuiz() {
+            clearInterval(timerInterval);
+            let totalScore = 0;
+            const allQuestions = [...mathQuestions, ...englishQuestions];
+
+            allQuestions.forEach((q, index) => {
+                const qNum = index + 1;
+                const selected = document.querySelector(`input[name="question-${qNum}"]:checked`);
+                
+                q.o.forEach((_, optIndex) => {
+                    document.getElementById(`label-${qNum}-${optIndex}`).className = '';
+                });
+
+                document.getElementById(`label-${qNum}-${q.a}`).className = 'correct-answer';
+
+                if (selected) {
+                    const userAns = parseInt(selected.value);
+                    if (userAns === q.a) {
+                        totalScore++;
+                    } else {
+                        document.getElementById(`label-${qNum}-${userAns}`).className = 'wrong-answer';
+                        document.getElementById(`exp-${qNum}`).style.display = 'block';
+                    }
+                } else {
+                    document.getElementById(`exp-${qNum}`).style.display = 'block';
+                    document.getElementById(`q-box-${qNum}`).style.background = '#fef08a';
+                }
+            });
+
+            const scoreDisplay = document.getElementById('score-display');
+            scoreDisplay.innerHTML = `Jami natija: ${totalScore} / 60 ball <br> (${Math.round((totalScore/60)*100)}%)`;
+            document.getElementById('result-box').style.display = 'block';
+            document.getElementById('result-box').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
